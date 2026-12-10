@@ -6,8 +6,9 @@
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
 <title>Glyph</title>
-<meta property="og:title" content="Послушай в Glyph">
-<meta property="og:description" content="Открой трек в музыкальном плеере Glyph">
+<meta property="og:title" content="Glyph">
+<meta property="og:description" content="▶ Glyph">
+<meta name="description" content="▶ Glyph">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   :root { --bg: #0d0d10; --card: #17171c; --line: rgba(255,255,255,.1); --text: #f4f4f6; --muted: #a1a1ab; --accent: #c084fc; --ink: #160d1f; }
@@ -65,8 +66,9 @@
   }
   GlyphLang.onChange(paintLang);
 
-  // Данные трека — после «#» (на сервер не уходят). Проверяем всё: ссылку мог прислать кто угодно.
-  var p = new URLSearchParams(location.hash.replace(/^#/, ''));
+  // Данные трека — в ссылке. Проверяем всё: ссылку мог прислать кто угодно.
+  // новые ссылки — /t/?…, старые — /t#…
+  var p = new URLSearchParams(location.search.length > 1 ? location.search : location.hash.replace(/^#/, ''));
   var clip = function (s, n) { return String(s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n); };
   var y = clip(p.get('y'), 20); if (!/^[\w-]{6,20}$/.test(y)) y = '';
   var sc = clip(p.get('sc'), 200); if (!/^[\w-]+\/[\w-]+(\/[\w-]+)?$/.test(sc)) sc = '';
