@@ -72,7 +72,7 @@
   var clip = function (s, n) { return String(s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n); };
   var y = clip(p.get('y'), 20); if (!/^[\w-]{6,20}$/.test(y)) y = '';
   var sc = clip(p.get('sc'), 200); if (!/^[\w-]+\/[\w-]+(\/[\w-]+)?$/.test(sc)) sc = '';
-  var a = clip(p.get('a'), 200), t = clip(p.get('t'), 300);
+  var a = clip(p.get('a'), 200), t = clip(p.get('n') || p.get('t'), 300);
   var d = parseInt(p.get('d'), 10); if (!(d > 0 && d < 36000)) d = 0;
   var st = parseInt(p.get('st'), 10); if (!(st > 0 && st < 36000)) st = 0;
 
@@ -105,7 +105,7 @@
 
   // То же самое — программе: glyph://play?…
   var q = new URLSearchParams();
-  if (y) q.set('y', y); if (sc) q.set('sc', sc); if (a) q.set('a', a); if (t) q.set('t', t); if (d) q.set('d', d); if (st) q.set('st', st);
+  if (y) q.set('y', y); if (sc) q.set('sc', sc); if (a) q.set('a', a); if (t) q.set('n', t); if (d) q.set('d', d); if (st) q.set('st', st);
   var qs = q.toString();
   var ua = navigator.userAgent || '';
   var android = /Android/i.test(ua);
