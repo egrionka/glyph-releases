@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.glyph.app",
+      "sha256_cert_fingerprints": ["3E:95:4C:52:D3:2F:89:30:41:DE:A7:55:3C:E2:5C:6E:4B:79:02:2F:E8:8A:F3:E9:23:5F:D0:DD:AE:BA:B8:49"]
+    }
+  }
+]
