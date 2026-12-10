@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Glyph</title>
+<meta property="og:title" content="Послушай в Glyph">
+<meta property="og:description" content="Открой трек в музыкальном плеере Glyph">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #0d0d10; --card: #17171c; --line: rgba(255,255,255,.1); --text: #f4f4f6; --muted: #a1a1ab; --accent: #c084fc; --ink: #160d1f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { display: grid; place-items: center; min-height: 100dvh; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .bg { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; filter: blur(60px) saturate(1.4) brightness(.35); transform: scale(1.3); }
+  main { width: min(420px, 100%); background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .08em; font-size: .9rem; }
+  .logo { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+  .logo::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bg); }
+  .cover { width: 100%; aspect-ratio: 1; margin: 18px 0 16px; border-radius: 16px; background: linear-gradient(135deg, var(--accent), #1b1b22); background-size: cover; background-position: center; display: grid; place-items: center; font: 400 7rem Georgia, serif; color: rgba(255,255,255,.85); box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+  .cover.has-img { color: transparent; }
+  h1 { margin: 0; font-size: 1.45rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .artist { margin: 4px 0 18px; color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 10px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--ink); border-color: transparent; }
+  .btn:hover { filter: brightness(1.08); }
+  .hint { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.06); color: var(--muted); font-size: .88rem; }
+  .small { margin: 14px 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
+  .err h1 { font-size: 1.2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<main id="card">
+  <div class="brand"><span class="logo"></span>GLYPH</div>
+  <div class="cover" id="cover">♪</div>
+  <h1 id="title">…</h1>
+  <div class="artist" id="artist"></div>
+  <a class="btn primary" id="open" href="#">Открыть в Glyph</a>
+  <a class="btn" id="get" href="https://github.com/egrionka/glyph-releases/releases/latest" rel="noopener">Скачать Glyph</a>
+  <a class="btn" id="yt" href="#" rel="noopener">Слушать на YouTube</a>
+  <p class="hint" id="inapp" hidden>Если Glyph не открылся — нажмите «⋯» и выберите «Открыть в браузере».</p>
+  <p class="small" id="note">Если Glyph установлен, трек откроется в нём.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var L = {
+    ru: { open: 'Открыть в Glyph', get: 'Скачать Glyph', yt: 'Слушать на YouTube', note: 'Если Glyph установлен, трек откроется в нём.', inapp: 'Если Glyph не открылся — нажмите «⋯» и выберите «Открыть в браузере».', bad: 'Ссылка повреждена', badNote: 'В ссылке нет данных о треке.', listen: 'Послушай в Glyph' },
+    uk: { open: 'Відкрити в Glyph', get: 'Завантажити Glyph', yt: 'Слухати на YouTube', note: 'Якщо Glyph встановлено, трек відкриється в ньому.', inapp: 'Якщо Glyph не відкрився — натисніть «⋯» і виберіть «Відкрити в браузері».', bad: 'Посилання пошкоджене', badNote: 'У посиланні немає даних про трек.', listen: 'Послухай у Glyph' },
+    en: { open: 'Open in Glyph', get: 'Get Glyph', yt: 'Listen on YouTube', note: 'If Glyph is installed, the track opens there.', inapp: 'If Glyph didn’t open, tap “⋯” and choose “Open in browser”.', bad: 'Broken link', badNote: 'This link has no track info.', listen: 'Listen in Glyph' }
+  };
+  var nav = (navigator.language || 'ru').toLowerCase();
+  var tx = nav.indexOf('uk') === 0 ? L.uk : nav.indexOf('ru') === 0 || nav.indexOf('be') === 0 ? L.ru : L.en;
+  document.documentElement.lang = tx === L.uk ? 'uk' : tx === L.ru ? 'ru' : 'en';
+  var $ = function (id) { return document.getElementById(id); };
+  $('open').textContent = tx.open; $('get').textContent = tx.get; $('yt').textContent = tx.yt;
+  $('note').textContent = tx.note; $('inapp').textContent = tx.inapp;
+
+  // Данные трека — после «#» (на сервер не уходят). Проверяем всё: ссылку мог прислать кто угодно.
+  var p = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var clip = function (s, n) { return String(s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n); };
+  var y = clip(p.get('y'), 20); if (!/^[\w-]{6,20}$/.test(y)) y = '';
+  var sc = clip(p.get('sc'), 200); if (!/^[\w-]+\/[\w-]+(\/[\w-]+)?$/.test(sc)) sc = '';
+  var a = clip(p.get('a'), 200), t = clip(p.get('t'), 300);
+  var d = parseInt(p.get('d'), 10); if (!(d > 0 && d < 36000)) d = 0;
+  var st = parseInt(p.get('st'), 10); if (!(st > 0 && st < 36000)) st = 0;
+
+  if (!y && !sc && !(a && t)) {
+    document.body.classList.add('err');
+    $('title').textContent = tx.bad; $('artist').textContent = tx.badNote;
+    $('open').hidden = true; $('yt').hidden = true; $('note').hidden = true;
+    return;
+  }
+  $('title').textContent = t || '—';
+  $('artist').textContent = a;
+  document.title = (a ? a + ' — ' : '') + t + ' · Glyph';
+  $('cover').textContent = (t || a || '♪').charAt(0).toUpperCase();
+  if (y) {
+    var img = 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg';
+    var probe = new Image();
+    probe.onload = function () {
+      if (probe.naturalWidth > 120) {
+        $('cover').style.backgroundImage = 'url("' + img + '")';
+        $('cover').classList.add('has-img');
+        $('bg').style.backgroundImage = 'url("' + img + '")';
+      }
+    };
+    probe.src = img;
+  }
+  $('yt').href = y ? 'https://www.youtube.com/watch?v=' + y + (st ? '&t=' + st + 's' : '')
+    : sc ? 'https://soundcloud.com/' + sc
+    : 'https://www.youtube.com/results?search_query=' + encodeURIComponent((a + ' ' + t).trim()).replace(/%20/g, '+');
+  if (sc && !y) $('yt').textContent = 'SoundCloud';
+
+  // То же самое — программе: glyph://play?…
+  var q = new URLSearchParams();
+  if (y) q.set('y', y); if (sc) q.set('sc', sc); if (a) q.set('a', a); if (t) q.set('t', t); if (d) q.set('d', d); if (st) q.set('st', st);
+  var qs = q.toString();
+  var ua = navigator.userAgent || '';
+  var android = /Android/i.test(ua);
+  var inApp = /Instagram|FBAN|FBAV|Telegram|TikTok|musical_ly|Line\/|Snapchat|VKClient|Discord/i.test(ua);
+  var appUrl = android
+    ? 'intent://play?' + qs + '#Intent;scheme=glyph;package=dev.glyph.app;end'
+    : 'glyph://play?' + qs;
+  $('open').href = appUrl;
+  if (inApp) $('inapp').hidden = false;
+
+  // Сразу пробуем открыть программу (один раз). Если её нет — человек остаётся на странице с кнопками.
+  var tried = false;
+  function tryOpen() {
+    if (tried) return; tried = true;
+    try { location.href = appUrl; } catch (e) { /* нет обработчика — остаёмся */ }
+  }
+  if (android || /Windows/i.test(ua)) setTimeout(tryOpen, 350);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Glyph — музыкальный плеер</title>
+<meta name="description" content="Glyph — музыкальный плеер для Windows и Android: YouTube, SoundCloud, локальные файлы, вайб-волна, тексты песен.">
+<meta property="og:title" content="Glyph — музыкальный плеер">
+<meta property="og:description" content="Для Windows и Android: YouTube, SoundCloud, локальные файлы, вайб-волна, тексты песен.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #0d0d10; --card: #17171c; --line: rgba(255,255,255,.1); --text: #f4f4f6; --muted: #a1a1ab; --accent: #c084fc; --ink: #160d1f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { min-height: 100dvh; display: grid; place-items: center; padding: 32px 18px; background: radial-gradient(60% 50% at 50% 0%, rgba(192,132,252,.18), transparent 70%), var(--bg); }
+  main { width: min(520px, 100%); text-align: center; }
+  .logo { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; box-shadow: 0 0 60px rgba(192,132,252,.35); }
+  .logo::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }
+  h1 { margin: 0 0 6px; font-size: 2.4rem; letter-spacing: .02em; }
+  p { margin: 0 auto 22px; color: var(--muted); max-width: 420px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: var(--accent); color: var(--ink); font-weight: 700; text-decoration: none; }
+  ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 8px; text-align: left; }
+  li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--muted); font-size: .92rem; }
+  li b { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"></div>
+  <h1>Glyph</h1>
+  <p id="lead">Музыкальный плеер для Windows и Android.</p>
+  <a class="btn" id="get" href="https://github.com/egrionka/glyph-releases/releases/latest" rel="noopener">Скачать Glyph</a>
+  <ul id="list">
+    <li><b>Всё в одном месте</b> — YouTube, SoundCloud, радио и ваши файлы</li>
+    <li><b>Моя волна и вайб</b> — опишите настроение словами, Glyph подберёт музыку</li>
+    <li><b>Тексты песен</b> — синхронно с музыкой, с выбором версии</li>
+    <li><b>Делитесь треками</b> — ссылки и видео-сторис с крутящейся пластинкой</li>
+  </ul>
+</main>
+<script>
+(function () {
+  var nav = (navigator.language || 'ru').toLowerCase();
+  var T = nav.indexOf('uk') === 0 ? {
+    lead: 'Музичний плеєр для Windows і Android.', get: 'Завантажити Glyph',
+    list: ['<b>Усе в одному місці</b> — YouTube, SoundCloud, радіо і ваші файли', '<b>Моя хвиля і вайб</b> — опишіть настрій словами, Glyph підбере музику', '<b>Тексти пісень</b> — синхронно з музикою, з вибором версії', '<b>Діліться треками</b> — посилання й відео-сторіс з платівкою, що крутиться']
+  } : nav.indexOf('ru') === 0 || nav.indexOf('be') === 0 ? null : {
+    lead: 'A music player for Windows and Android.', get: 'Get Glyph',
+    list: ['<b>Everything in one place</b> — YouTube, SoundCloud, radio and your own files', '<b>My Wave and vibes</b> — describe a mood in words and Glyph finds the music', '<b>Lyrics</b> — synced to the music, with version choice', '<b>Share tracks</b> — links and video stories with a spinning vinyl']
+  };
+  if (!T) return;
+  document.documentElement.lang = nav.indexOf('uk') === 0 ? 'uk' : 'en';
+  document.getElementById('lead').textContent = T.lead;
+  document.getElementById('get').textContent = T.get;
+  var li = document.querySelectorAll('#list li');
+  T.list.forEach(function (h, i) { li[i].innerHTML = h; });
+})();
+</script>
+</body>
+</html>

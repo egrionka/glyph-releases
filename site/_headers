@@ -1,0 +1,8 @@
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/t/*
+  Cache-Control: public, max-age=600
+  Referrer-Policy: no-referrer
