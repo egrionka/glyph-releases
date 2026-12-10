@@ -45,6 +45,7 @@
   <p class="hint" id="inapp" hidden>Если Glyph не открылся — нажмите «⋯» и выберите «Открыть в браузере».</p>
   <p class="small" id="note">Если Glyph установлен, трек откроется в нём.</p>
 </main>
+<script src="../lang.js"></script>
 <script>
 (function () {
   'use strict';
@@ -53,12 +54,16 @@
     uk: { open: 'Відкрити в Glyph', get: 'Завантажити Glyph', yt: 'Слухати на YouTube', note: 'Якщо Glyph встановлено, трек відкриється в ньому.', inapp: 'Якщо Glyph не відкрився — натисніть «⋯» і виберіть «Відкрити в браузері».', bad: 'Посилання пошкоджене', badNote: 'У посиланні немає даних про трек.', listen: 'Послухай у Glyph' },
     en: { open: 'Open in Glyph', get: 'Get Glyph', yt: 'Listen on YouTube', note: 'If Glyph is installed, the track opens there.', inapp: 'If Glyph didn’t open, tap “⋯” and choose “Open in browser”.', bad: 'Broken link', badNote: 'This link has no track info.', listen: 'Listen in Glyph' }
   };
-  var nav = (navigator.language || 'ru').toLowerCase();
-  var tx = nav.indexOf('uk') === 0 ? L.uk : nav.indexOf('ru') === 0 || nav.indexOf('be') === 0 ? L.ru : L.en;
-  document.documentElement.lang = tx === L.uk ? 'uk' : tx === L.ru ? 'ru' : 'en';
   var $ = function (id) { return document.getElementById(id); };
-  $('open').textContent = tx.open; $('get').textContent = tx.get; $('yt').textContent = tx.yt;
-  $('note').textContent = tx.note; $('inapp').textContent = tx.inapp;
+  var tx = L.ru, bad = false, sc0 = false;
+  function paintLang(l) {
+    tx = L[l] || L.en;
+    $('open').textContent = tx.open; $('get').textContent = tx.get;
+    $('yt').textContent = sc0 ? 'SoundCloud' : tx.yt;
+    $('note').textContent = tx.note; $('inapp').textContent = tx.inapp;
+    if (bad) { $('title').textContent = tx.bad; $('artist').textContent = tx.badNote; }
+  }
+  GlyphLang.onChange(paintLang);
 
   // Данные трека — после «#» (на сервер не уходят). Проверяем всё: ссылку мог прислать кто угодно.
   var p = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -71,7 +76,7 @@
 
   if (!y && !sc && !(a && t)) {
     document.body.classList.add('err');
-    $('title').textContent = tx.bad; $('artist').textContent = tx.badNote;
+    bad = true; paintLang(GlyphLang.get());
     $('open').hidden = true; $('yt').hidden = true; $('note').hidden = true;
     return;
   }
@@ -94,7 +99,7 @@
   $('yt').href = y ? 'https://www.youtube.com/watch?v=' + y + (st ? '&t=' + st + 's' : '')
     : sc ? 'https://soundcloud.com/' + sc
     : 'https://www.youtube.com/results?search_query=' + encodeURIComponent((a + ' ' + t).trim()).replace(/%20/g, '+');
-  if (sc && !y) $('yt').textContent = 'SoundCloud';
+  if (sc && !y) { sc0 = true; $('yt').textContent = 'SoundCloud'; }
 
   // То же самое — программе: glyph://play?…
   var q = new URLSearchParams();

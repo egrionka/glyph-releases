@@ -38,22 +38,25 @@
     <li><b>Делитесь треками</b> — ссылки и видео-сторис с крутящейся пластинкой</li>
   </ul>
 </main>
+<script src="lang.js"></script>
 <script>
 (function () {
-  var nav = (navigator.language || 'ru').toLowerCase();
-  var T = nav.indexOf('uk') === 0 ? {
-    lead: 'Музичний плеєр для Windows і Android.', get: 'Завантажити Glyph',
-    list: ['<b>Усе в одному місці</b> — YouTube, SoundCloud, радіо і ваші файли', '<b>Моя хвиля і вайб</b> — опишіть настрій словами, Glyph підбере музику', '<b>Тексти пісень</b> — синхронно з музикою, з вибором версії', '<b>Діліться треками</b> — посилання й відео-сторіс з платівкою, що крутиться']
-  } : nav.indexOf('ru') === 0 || nav.indexOf('be') === 0 ? null : {
-    lead: 'A music player for Windows and Android.', get: 'Get Glyph',
-    list: ['<b>Everything in one place</b> — YouTube, SoundCloud, radio and your own files', '<b>My Wave and vibes</b> — describe a mood in words and Glyph finds the music', '<b>Lyrics</b> — synced to the music, with version choice', '<b>Share tracks</b> — links and video stories with a spinning vinyl']
+  var T = {
+    ru: { title: 'Glyph — музыкальный плеер', lead: 'Музыкальный плеер для Windows и Android.', get: 'Скачать Glyph',
+      list: ['<b>Всё в одном месте</b> — YouTube, SoundCloud, радио и ваши файлы', '<b>Моя волна и вайб</b> — опишите настроение словами, Glyph подберёт музыку', '<b>Тексты песен</b> — синхронно с музыкой, с выбором версии', '<b>Делитесь треками</b> — ссылки и видео-сторис с крутящейся пластинкой'] },
+    uk: { title: 'Glyph — музичний плеєр', lead: 'Музичний плеєр для Windows і Android.', get: 'Завантажити Glyph',
+      list: ['<b>Усе в одному місці</b> — YouTube, SoundCloud, радіо і ваші файли', '<b>Моя хвиля і вайб</b> — опишіть настрій словами, Glyph підбере музику', '<b>Тексти пісень</b> — синхронно з музикою, з вибором версії', '<b>Діліться треками</b> — посилання й відео-сторіс з платівкою, що крутиться'] },
+    en: { title: 'Glyph — music player', lead: 'A music player for Windows and Android.', get: 'Get Glyph',
+      list: ['<b>Everything in one place</b> — YouTube, SoundCloud, radio and your own files', '<b>My Wave and vibes</b> — describe a mood in words and Glyph finds the music', '<b>Lyrics</b> — synced to the music, with version choice', '<b>Share tracks</b> — links and video stories with a spinning vinyl'] }
   };
-  if (!T) return;
-  document.documentElement.lang = nav.indexOf('uk') === 0 ? 'uk' : 'en';
-  document.getElementById('lead').textContent = T.lead;
-  document.getElementById('get').textContent = T.get;
-  var li = document.querySelectorAll('#list li');
-  T.list.forEach(function (h, i) { li[i].innerHTML = h; });
+  GlyphLang.onChange(function (l) {
+    var t = T[l] || T.en;
+    document.title = t.title;
+    document.getElementById('lead').textContent = t.lead;
+    document.getElementById('get').textContent = t.get;
+    var li = document.querySelectorAll('#list li');
+    t.list.forEach(function (h, i) { li[i].innerHTML = h; });
+  });
 })();
 </script>
 </body>
